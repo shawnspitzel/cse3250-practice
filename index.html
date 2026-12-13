@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CSE 3250 · Final Exam Practice</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%230b1f4d%22/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#f4f5f8; --card:#fff; --ink:#141a2e; --muted:#5d6478; --line:#dfe2ea;
+    --navy:#0b1f4d; --accent:#2f5bea; --accent-soft:#e8eefe;
+    --ok:#127a4a; --ok-soft:#e3f5ec; --bad:#b3261e; --bad-soft:#fbe9e7; --warn:#8a5a00;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+  header{background:var(--navy);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:14px}
+  header h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.2px}
+  header .sub{opacity:.7;font-size:13px}
+  header .spacer{flex:1}
+  header button{background:transparent;border:1px solid rgba(255,255,255,.35);color:#fff}
+  main{max-width:880px;margin:24px auto;padding:0 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;margin-bottom:16px}
+  h2{font-size:18px;margin:0 0 14px}
+  h3{font-size:14px;margin:18px 0 8px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  button{font:inherit;border-radius:8px;border:1px solid var(--line);background:#fff;padding:9px 16px;cursor:pointer;color:var(--ink)}
+  button:hover:not(:disabled){border-color:#b8bfd0}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+  button.primary:hover:not(:disabled){filter:brightness(1.07)}
+  button:disabled{opacity:.45;cursor:default}
+  button.link{border:none;background:none;color:var(--accent);padding:4px 6px}
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .grow{flex:1}
+  input[type=number]{font:inherit;width:84px;padding:7px 10px;border:1px solid var(--line);border-radius:8px}
+  input[type=range]{flex:1;min-width:180px;accent-color:var(--accent)}
+  .mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:6px 14px}
+  .mods label{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:8px;cursor:pointer}
+  .mods label:hover{background:var(--bg)}
+  .mods .n{color:var(--muted);font-size:12px;margin-left:auto}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .seg label{padding:7px 14px;cursor:pointer;border-right:1px solid var(--line);font-size:14px}
+  .seg label:last-child{border-right:none}
+  .seg input{display:none}
+  .seg input:checked+span{color:var(--accent);font-weight:600}
+  .seg label:has(input:checked){background:var(--accent-soft)}
+  .hint{color:var(--muted);font-size:13px}
+  .dist{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .pill{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+  .tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--accent)}
+  .progress{height:6px;background:var(--line);border-radius:4px;overflow:hidden;margin:4px 0 18px}
+  .progress>div{height:100%;background:var(--accent);transition:width .2s}
+  .qtext{font-size:17px;font-weight:500;margin:12px 0 6px;white-space:pre-wrap}
+  .multi-note{font-size:13px;color:var(--warn);font-weight:600;margin-bottom:8px}
+  .opt{display:flex;gap:12px;align-items:flex-start;padding:11px 14px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer;background:#fff}
+  .opt:hover{border-color:#b8bfd0}
+  .opt input{margin-top:3px;accent-color:var(--accent)}
+  .opt .k{font-weight:700;color:var(--muted);min-width:18px}
+  .opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+  .opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+  .opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+  .opt.locked{cursor:default}
+  .feedback{border-radius:10px;padding:12px 14px;margin-top:12px;font-size:14px}
+  .feedback.ok{background:var(--ok-soft);color:#0d5233}
+  .feedback.bad{background:var(--bad-soft);color:#7d1b15}
+  .feedback .src{display:block;margin-top:6px;font-size:12px;opacity:.8}
+  .nav{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px}
+  .nav button{width:34px;height:30px;padding:0;font-size:12px}
+  .nav button.cur{border-color:var(--accent);color:var(--accent);font-weight:700}
+  .nav button.ans{background:var(--accent-soft)}
+  .nav button.r-ok{background:var(--ok-soft);border-color:#9fd6bb}
+  .nav button.r-bad{background:var(--bad-soft);border-color:#efb2ac}
+  .score{font-size:44px;font-weight:700;line-height:1}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+  th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;min-width:90px}
+  .bar>div{height:100%}
+  .review-item{border-top:1px solid var(--line);padding:14px 0}
+  .review-item:first-child{border-top:none}
+  .ans-line{font-size:14px;margin:3px 0}
+  .muted{color:var(--muted)}
+  .hidden{display:none!important}
+  kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;background:#fff}
+  textarea{font:inherit;width:100%;min-height:170px;max-height:60vh;padding:10px 12px;border:1px solid var(--line);border-radius:10px;resize:vertical;margin-top:8px}
+  textarea[readonly]{background:var(--bg)}
+  .pre{white-space:pre-wrap}
+  .box{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px;font-size:14px}
+  .box.okb{background:var(--ok-soft);border-color:#9fd6bb}
+  .box.badb{background:var(--bad-soft);border-color:#efb2ac}
+  .box ul{margin:6px 0 0;padding-left:20px}
+  .rub label{display:flex;gap:8px;align-items:flex-start;padding:4px 0;cursor:pointer}
+  .rub input{margin-top:4px;accent-color:var(--accent)}
+  .dg{overflow-x:auto;margin-top:12px;border:1px solid var(--line);border-radius:10px;background:#fafbfd}
+  .dg svg{display:block}
+  .dg rect{fill:#fff;stroke:var(--navy);stroke-width:1.5}
+  .dg line{stroke:#7b8398;stroke-width:1.4}
+  .dg .nl{font-size:13px;font-weight:600;fill:var(--ink)}
+  .dg .el{font-size:11px;fill:#4a5166;paint-order:stroke;stroke:#fafbfd;stroke-width:4px;stroke-linejoin:round}
+  #timer{font:600 18px ui-monospace,monospace;padding:4px 10px;border:1px solid rgba(255,255,255,.35);border-radius:8px}
+  #timer.low{color:#ffb4ab;border-color:#ffb4ab}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>CSE 3250 · Intro to Cloud Computing</h1>
+    <div class="sub">Final exam practice · AWS question bank</div>
+  </div>
+  <div class="spacer"></div>
+  <span id="timer" class="hidden" title="Time remaining"></span>
+  <button id="homeBtn" class="hidden" onclick="confirmHome()">New exam</button>
+</header>
+
+<main>
+  <!-- SETUP -->
+  <section id="setup">
+    <div class="card">
+      <h2>Build a practice exam</h2>
+      <h3>Multiple choice</h3>
+      <div class="row">
+        <input type="range" id="countRange" min="0" value="25">
+        <input type="number" id="countNum" min="0" value="25">
+        <span class="hint" id="maxHint"></span>
+      </div>
+      <div class="row" style="margin-top:8px;gap:6px">
+        <span class="hint">Quick:</span>
+        <button class="link" data-quick="12">12 (1/module)</button>
+        <button class="link" data-quick="25">25 (final MC)</button>
+        <button class="link" data-quick="48">48</button>
+        <button class="link" data-quick="all">All</button>
+      </div>
+      <div class="dist" id="distPreview"></div>
+
+      <h3>Free response &amp; design</h3>
+      <div class="row" style="gap:22px">
+        <label class="row" style="gap:6px">Free response <input type="number" id="frNum" min="0" value="0"> <span class="hint" id="frHint"></span></label>
+        <label class="row" style="gap:6px">Design diagram <input type="number" id="ddNum" min="0" value="0"> <span class="hint" id="ddHint"></span></label>
+      </div>
+
+      <h3>Modules</h3>
+      <div class="row" style="margin-bottom:6px">
+        <button class="link" id="allMods">Select all</button>
+        <button class="link" id="noMods">Clear</button>
+      </div>
+      <div class="mods" id="modList"></div>
+
+      <h3>Mode</h3>
+      <div class="row">
+        <div class="seg">
+          <label><input type="radio" name="mode" value="practice" checked><span>Practice: instant feedback</span></label>
+          <label><input type="radio" name="mode" value="exam"><span>Exam: graded at the end</span></label>
+        </div>
+        <label class="row" style="gap:6px"><input type="checkbox" id="shuffleOpts" checked> Shuffle answer choices</label>
+        <label class="row" style="gap:6px"><input type="checkbox" id="timed"> Timed <input type="number" id="minutes" min="0.1" step="any" value="95"> min</label>
+      </div>
+
+      <div class="row" style="margin-top:22px">
+        <button class="primary" id="startBtn">Start exam</button>
+        <button id="mockBtn" title="All modules, exam mode, 95-minute timer">Mock final: 25 MC + 15 FR + 1 design</button>
+        <span class="hint grow" id="startHint"></span>
+      </div>
+    </div>
+    <div class="card" id="historyCard">
+      <h2 style="margin-bottom:6px">Recent attempts</h2>
+      <div id="history" class="hint">No attempts yet.</div>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz" class="hidden">
+    <div class="card">
+      <div class="row">
+        <span class="tag" id="qTag"></span>
+        <span class="grow"></span>
+        <span class="hint" id="qCounter"></span>
+      </div>
+      <div class="progress"><div id="qProg"></div></div>
+      <div class="qtext" id="qText"></div>
+      <div class="multi-note hidden" id="qMulti">Select all that apply</div>
+      <div id="qOpts"></div>
+      <div id="qFeedback"></div>
+      <div class="row" style="margin-top:16px">
+        <button id="prevBtn">← Back</button>
+        <span class="grow"></span>
+        <button id="checkBtn" class="primary">Check answer</button>
+        <button id="nextBtn" class="primary">Next →</button>
+        <button id="finishBtn" class="primary hidden">Finish & grade</button>
+      </div>
+      <div class="nav" id="qNav"></div>
+      <p class="hint" style="margin:12px 0 0">Keys: <kbd>1</kbd>–<kbd>5</kbd> choose · <kbd>Enter</kbd> check / next · <kbd>←</kbd> <kbd>→</kbd> move</p>
+    </div>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="hidden">
+    <div class="card">
+      <div class="row" style="align-items:flex-end;gap:22px">
+        <div><div class="score" id="rScore"></div><div class="hint" id="rDetail"></div></div>
+        <div class="grow"></div>
+        <button id="retryMissed">Retake missed questions</button>
+        <button class="primary" id="newExam">New exam</button>
+      </div>
+      <h3>By type</h3>
+      <table id="rTypes"></table>
+      <h3>By module</h3>
+      <table id="rTable"></table>
+    </div>
+    <div class="card">
+      <div class="row">
+        <h2 class="grow" style="margin:0">Review</h2>
+        <div class="seg">
+          <label><input type="radio" name="rf" value="wrong" checked><span>Missed</span></label>
+          <label><input type="radio" name="rf" value="all"><span>All</span></label>
+        </div>
+      </div>
+      <div id="review" style="margin-top:8px"></div>
+    </div>
+  </section>
+</main>
+
+<script src="questions.js"></script>
+<script>
+"use strict";
+const DATA = window.QUIZ_DATA;
+const MODS = DATA.modules;              // {"1": "Tools & Cloud Overview", ...}
+const ALL = DATA.questions;
+const typeOf = q => q.type || 'mc';
+const MC = ALL.filter(q => typeOf(q) === 'mc'), FR = ALL.filter(q => typeOf(q) === 'fr'), DD = ALL.filter(q => typeOf(q) === 'design');
+const TYPE_NAMES = { mc: 'Multiple choice', fr: 'Free response', design: 'Design diagram' };
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('cse3250.'+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('cse3250.'+k, JSON.stringify(v)); }catch(e){} },
+  del(k){ try{ localStorage.removeItem('cse3250.'+k); }catch(e){} }
+};
+
+/* ---------- helpers ---------- */
+function shuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+const modName = m => `Mod ${m} · ${MODS[m]}`;
+const tagText = q => typeOf(q) === 'design' ? `Design · Mods ${q.modules.join(', ')}` : modName(q.module) + (typeOf(q) === 'fr' ? ' · Free response' : '');
+const fmt = x => Number.isInteger(x) ? String(x) : x.toFixed(1);
+
+/* Even distribution: floor(n/k) per module, remainder to random modules,
+   any shortfall (module has too few questions) is redistributed to modules with spare capacity. */
+function allocate(n, mods, pool){
+  const cap = Object.fromEntries(mods.map(m => [m, pool[m].length]));
+  const quota = Object.fromEntries(mods.map(m => [m, 0]));
+  let left = n;
+  let open = mods.filter(m => cap[m] > 0);
+  while(left > 0 && open.length){
+    const base = Math.floor(left / open.length);
+    const order = shuffle(open);
+    let rem = left % open.length;
+    for(const m of order){
+      const want = base + (rem > 0 ? 1 : 0); if(rem > 0) rem--;
+      const give = Math.min(want, cap[m] - quota[m]);
+      quota[m] += give; left -= give;
+    }
+    open = open.filter(m => quota[m] < cap[m]);
+  }
+  return quota;
+}
+
+/* ---------- setup ---------- */
+function selectedMods(){ return [...document.querySelectorAll('#modList input:checked')].map(i => i.value); }
+function poolBy(mods, list = MC){ const p = {}; for(const m of mods) p[m] = list.filter(q => String(q.module) === m); return p; }
+const ddPool = mods => DD.filter(q => q.modules.some(m => mods.includes(String(m))));
+function pickEven(n, mods, list){
+  const pool = poolBy(mods, list), quota = allocate(n, mods, pool);
+  return mods.flatMap(m => shuffle(pool[m]).slice(0, quota[m]));
+}
+function pickDesign(mods, k){
+  const recent = store.get('recentDesign', []);
+  const rank = q => { const i = recent.indexOf(q.id); return i < 0 ? -1 : recent.length - i; };
+  const picked = shuffle(ddPool(mods)).sort((a, b) => rank(a) - rank(b)).slice(0, k);
+  store.set('recentDesign', [...picked.map(q => q.id), ...recent.filter(id => !picked.some(q => q.id === id))].slice(0, 20));
+  return picked;
+}
+
+function renderModList(){
+  const saved = store.get('mods', null);
+  $('#modList').innerHTML = Object.keys(MODS).map(m => {
+    const n = MC.filter(q => String(q.module) === m).length, f = FR.filter(q => String(q.module) === m).length;
+    const on = !saved || saved.includes(m);
+    return `<label><input type="checkbox" value="${m}" ${on?'checked':''}> <span>${esc(modName(m))}</span><span class="n">${n} MC · ${f} FR</span></label>`;
+  }).join('');
+}
+function clampNum(sel, max){ const el = $(sel); el.max = max; el.value = Math.min(Math.max(0, parseInt(el.value) || 0), max); return +el.value; }
+function syncSetup(){
+  const mods = selectedMods();
+  const pool = poolBy(mods);
+  const max = mods.reduce((s,m) => s + pool[m].length, 0);
+  const r = $('#countRange'), nEl = $('#countNum');
+  r.max = Math.max(1, max); nEl.max = max;
+  let n = Math.min(Math.max(0, parseInt(nEl.value) || 0), max);
+  nEl.value = n; r.value = n;
+  $('#maxHint').textContent = `of ${max} available`;
+  const frMax = mods.reduce((s,m) => s + poolBy(mods, FR)[m].length, 0), ddMax = ddPool(mods).length;
+  const total = n + clampNum('#frNum', frMax) + clampNum('#ddNum', ddMax);
+  $('#frHint').textContent = `of ${frMax}`; $('#ddHint').textContent = `of ${ddMax}`;
+  $('#startBtn').disabled = total === 0;
+  $('#startHint').textContent = !mods.length ? 'Pick at least one module.' : total === 0 ? 'Choose at least one question.' : '';
+  if(max && n){
+    const base = Math.floor(n / mods.length), rem = n % mods.length;
+    const note = rem ? `${base}–${base+1}` : `${base}`;
+    $('#distPreview').innerHTML = `<span class="pill">≈ ${note} per module across ${mods.length} module${mods.length>1?'s':''}</span>` +
+      (n < mods.length ? `<span class="pill">fewer questions than modules: ${n} random modules get one each</span>` : '');
+  } else $('#distPreview').innerHTML = '';
+}
+function setCount(v){ $('#countNum').value = v; syncSetup(); }
+
+$('#countRange').addEventListener('input', e => setCount(e.target.value));
+$('#countNum').addEventListener('change', e => setCount(e.target.value));
+$('#frNum').addEventListener('change', syncSetup);
+$('#ddNum').addEventListener('change', syncSetup);
+document.querySelectorAll('[data-quick]').forEach(b => b.addEventListener('click', () =>
+  setCount(b.dataset.quick === 'all' ? 9999 : b.dataset.quick)));
+$('#modList').addEventListener('change', syncSetup);
+$('#allMods').onclick = () => { document.querySelectorAll('#modList input').forEach(i => i.checked = true); syncSetup(); };
+$('#noMods').onclick = () => { document.querySelectorAll('#modList input').forEach(i => i.checked = false); syncSetup(); };
+$('#mockBtn').onclick = () => {
+  document.querySelectorAll('#modList input').forEach(i => i.checked = true);
+  $('#countNum').value = 25; $('#frNum').value = 15; $('#ddNum').value = 1;
+  document.querySelector('input[name=mode][value=exam]').checked = true;
+  $('#timed').checked = true; $('#minutes').value = 95;
+  syncSetup(); $('#startBtn').click();
+};
+
+/* ---------- exam state ---------- */
+let S = null;   // {items:[{q, order, picked:Set, checked, text, ticks:Set, graded}], i, mode, deadline}
+let timerId = 0;
+
+function startExam(questionList, mode, shuffleOpts, minutes = 0){
+  const items = ['mc', 'fr', 'design'].flatMap(t => shuffle(questionList.filter(q => typeOf(q) === t))).map(q => ({
+    q, order: q.opts ? (shuffleOpts ? shuffle(q.opts.map((_,k)=>k)) : q.opts.map((_,k)=>k)) : [],
+    picked: new Set(), checked: false, text: store.get('draft.'+q.id, ''), ticks: new Set(), graded: false
+  }));
+  S = { items, i: 0, mode, shuffleOpts, startedAt: Date.now(), deadline: minutes ? Date.now() + minutes*60000 : 0 };
+  show('quiz'); renderQ(); startTimer();
+}
+$('#startBtn').onclick = () => {
+  const mods = selectedMods();
+  const n = parseInt($('#countNum').value) || 0, fr = parseInt($('#frNum').value) || 0, dd = parseInt($('#ddNum').value) || 0;
+  const picked = [...pickEven(n, mods, MC), ...pickEven(fr, mods, FR), ...pickDesign(mods, dd)];
+  const mode = document.querySelector('input[name=mode]:checked').value;
+  const timed = $('#timed').checked, minutes = parseFloat($('#minutes').value) || 0;
+  store.set('mods', mods); store.set('count', n); store.set('frCount', fr); store.set('ddCount', dd);
+  store.set('mode', mode); store.set('shuffleOpts', $('#shuffleOpts').checked); store.set('timed', timed); store.set('minutes', minutes);
+  startExam(picked, mode, $('#shuffleOpts').checked, timed && minutes > 0 ? minutes : 0);
+};
+
+function saveSession(){
+  if(S.done) return;
+  store.set('session', { mode: S.mode, shuffleOpts: S.shuffleOpts, startedAt: S.startedAt, deadline: S.deadline, i: S.i,
+    items: S.items.map(it => ({ id: it.q.id, order: it.order, picked: [...it.picked], checked: it.checked, ticks: [...it.ticks], graded: it.graded })) });
+}
+function resumeSession(){
+  const s = store.get('session', null); if(!s) return;
+  const byId = Object.fromEntries(ALL.map(q => [q.id, q]));
+  const items = s.items.filter(x => byId[x.id]).map(x => ({ q: byId[x.id], order: x.order, picked: new Set(x.picked), checked: x.checked,
+    text: store.get('draft.'+x.id, ''), ticks: new Set(x.ticks), graded: x.graded }));
+  if(!items.length){ store.del('session'); return; }
+  S = { ...s, items, i: Math.min(s.i, items.length-1) };
+  show('quiz'); renderQ(); startTimer();
+}
+
+function startTimer(){
+  clearInterval(timerId);
+  const el = $('#timer');
+  el.classList.toggle('hidden', !S.deadline);
+  if(!S.deadline) return;
+  const tick = () => {
+    const ms = S.deadline - Date.now();
+    if(ms <= 0){ finish(); return; }
+    const s = Math.ceil(ms/1000);
+    el.textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+    el.classList.toggle('low', s <= 300);
+  };
+  tick(); timerId = setInterval(tick, 1000);
+}
+function stopTimer(){ clearInterval(timerId); $('#timer').classList.add('hidden'); }
+
+function show(id){
+  for(const s of ['setup','quiz','results']) $('#'+s).classList.toggle('hidden', s !== id);
+  $('#homeBtn').classList.toggle('hidden', id === 'setup');
+  window.scrollTo(0,0);
+}
+function confirmHome(){
+  const inQuiz = !$('#quiz').classList.contains('hidden');
+  if(inQuiz && !confirm('Leave this exam? Progress will be lost.')) return;
+  if(inQuiz){ stopTimer(); S.items.forEach(it => store.del('draft.'+it.q.id)); store.del('session'); }
+  show('setup'); renderHistory();
+}
+
+const isRight = it => it.picked.size === it.q.ans.length && it.q.ans.every(a => it.picked.has(a));
+const scoreOf = it => typeOf(it.q) === 'mc' ? (isRight(it) ? 1 : 0) : it.ticks.size / it.q.rubric.length;
+const passed = it => typeOf(it.q) === 'mc' ? isRight(it) : it.graded && scoreOf(it) >= 0.6;
+const answered = it => typeOf(it.q) === 'mc' ? it.picked.size > 0 : !!it.text.trim();
+const scoreLabel = it => !it.graded ? '<b style="color:var(--warn)">Needs self-grading</b>'
+  : `<b style="color:${passed(it) ? 'var(--ok)' : 'var(--bad)'}">${Math.round(scoreOf(it)*100)}% (${it.ticks.size}/${it.q.rubric.length})</b>`;
+
+function diagramSVG(ref){
+  const L = s => String(s).split('\n');
+  const maxCh = Math.max(...ref.nodes.map(n => Math.max(...L(n.label).map(l => l.length))));
+  const maxLn = Math.max(...ref.nodes.map(n => L(n.label).length));
+  const W = Math.min(210, Math.max(130, maxCh*7.4 + 24)), H = 20 + maxLn*16, GX = 120, GY = 64, P = 16;
+  const c = {}; let w = 0, h = 0;
+  for(const n of ref.nodes){
+    const x = P + n.col*(W+GX), y = P + n.row*(H+GY);
+    c[n.id] = [x + W/2, y + H/2]; w = Math.max(w, x + W + P); h = Math.max(h, y + H + P);
+  }
+  const txt = (s, x, y, cls, lh) => { const ls = L(s);
+    return `<text class="${cls}" x="${x}" y="${y - (ls.length-1)*lh/2}" text-anchor="middle" dominant-baseline="central">` +
+      ls.map((l, i) => `<tspan x="${x}" dy="${i ? lh : 0}">${esc(l)}</tspan>`).join('') + '</text>'; };
+  let lines = '', labels = '';
+  for(const e of ref.edges){
+    const [ax, ay] = c[e.from], [bx, by] = c[e.to], dx = bx - ax, dy = by - ay;
+    const t = Math.min(dx ? W/2/Math.abs(dx) : Infinity, dy ? H/2/Math.abs(dy) : Infinity);
+    const x1 = ax + dx*t, y1 = ay + dy*t, x2 = bx - dx*t, y2 = by - dy*t;
+    lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" marker-end="url(#ah)"/>`;
+    labels += txt(e.label, (x1+x2)/2, (y1+y2)/2, 'el', 13);
+  }
+  const boxes = ref.nodes.map(n => { const [x, y] = c[n.id];
+    return `<rect x="${x - W/2}" y="${y - H/2}" width="${W}" height="${H}" rx="6"/>` + txt(n.label, x, y, 'nl', 16); }).join('');
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Reference architecture diagram">` +
+    `<defs><marker id="ah" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0L10,5L0,10z" fill="#7b8398"/></marker></defs>` +
+    lines + boxes + labels + '</svg>';
+}
+const ulist = a => `<ul>${a.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
+function keyHTML(it, k){
+  const q = it.q, d = typeOf(q) === 'design';
+  return (d ? `<div class="dg">${diagramSVG(q.reference)}</div><div class="box"><b>Why each component is there</b>${ulist(q.reference.notes)}</div>`
+            : `<div class="box okb"><b>Model answer</b><div>${esc(q.model)}</div></div>`) +
+    `<div class="box"><div class="row"><b class="grow">Self-grade: tick each point you actually covered</b><span id="sc-${k}">${scoreLabel(it)}</span></div>
+      <div class="rub">${q.rubric.map((r, j) => `<label><input type="checkbox" data-k="${k}" data-j="${j}" ${it.ticks.has(j)?'checked':''}><span>${esc(r)}</span></label>`).join('')}</div>
+      ${it.graded ? '' : `<button class="link" data-done="${k}">Done grading</button>`}</div>` +
+    (d ? `<div class="box badb"><b>Common pitfalls</b>${ulist(q.pitfalls)}</div>` : '') +
+    `<p class="hint">Source: ${esc(q.src)}</p>`;
+}
+function onGrade(e){
+  const el = e.target;
+  if(!el.matches('input[data-j], button[data-done]')) return;
+  const k = +(el.dataset.k ?? el.dataset.done), it = S.items[k];
+  if(el.dataset.j !== undefined){ const j = +el.dataset.j; el.checked ? it.ticks.add(j) : it.ticks.delete(j); }
+  it.graded = true;
+  if($('#results').classList.contains('hidden')) return renderQ();
+  $('#sc-'+k).innerHTML = scoreLabel(it);
+  el.closest('.box').querySelector('[data-done]')?.remove();
+  renderSummary();
+}
+$('#qFeedback').addEventListener('click', onGrade);
+$('#review').addEventListener('click', onGrade);
+
+function renderOpen(it, reveal){
+  const q = it.q, d = typeOf(q) === 'design';
+  $('#qOpts').innerHTML = (d ? `<p class="pre">${esc(q.q)}</p><b>Requirements</b>${ulist(q.requirements)}` : '') +
+    `<textarea id="ans" placeholder="${d ? 'Optional: list your components and connections, e.g. S3 → SNS (ObjectCreated)' : 'Type your answer…'}" ${reveal ? 'readonly' : ''}>${esc(it.text)}</textarea>` +
+    (S.mode !== 'practice' ? `<p class="hint">The ${d ? 'reference design' : 'model answer'} and self-grading appear on the results page.</p>`
+      : reveal ? '' : `<div class="row" style="margin-top:10px"><button id="revealBtn" ${!d && !it.text.trim() ? 'disabled' : ''}>${d ? 'Reveal reference design' : 'Reveal model answer'}</button></div>`);
+  const ta = $('#ans');
+  ta.oninput = () => {
+    it.text = ta.value; store.set('draft.'+q.id, ta.value);
+    if(!d && $('#revealBtn')) $('#revealBtn').disabled = !ta.value.trim();
+  };
+  if($('#revealBtn')) $('#revealBtn').onclick = () => { it.checked = true; renderQ(); };
+  $('#qFeedback').innerHTML = reveal ? keyHTML(it, S.i) : '';
+}
+
+function renderQ(){
+  const it = S.items[S.i], q = it.q, n = S.items.length, mc = typeOf(q) === 'mc';
+  const reveal = S.mode === 'practice' && it.checked;
+  $('#qTag').textContent = tagText(q);
+  $('#qCounter').textContent = `Question ${S.i+1} of ${n}`;
+  $('#qProg').style.width = `${(S.i+1)/n*100}%`;
+  $('#qText').textContent = typeOf(q) === 'design' ? q.title : q.q;
+  $('#qMulti').classList.toggle('hidden', !q.multi);
+  if(mc){
+    const type = q.multi ? 'checkbox' : 'radio';
+    $('#qOpts').innerHTML = it.order.map((orig, k) => {
+      const sel = it.picked.has(orig);
+      let cls = 'opt' + (sel ? ' sel' : '');
+      if(reveal){ cls = 'opt locked' + (q.ans.includes(orig) ? ' correct' : sel ? ' wrong' : ''); }
+      return `<label class="${cls}" data-o="${orig}"><input type="${type}" name="o" ${sel?'checked':''} ${reveal?'disabled':''}>
+        <span class="k">${'ABCDEFG'[k]}</span><span>${esc(q.opts[orig])}</span></label>`;
+    }).join('');
+    $('#qOpts').querySelectorAll('.opt').forEach(el => el.addEventListener('click', e => {
+      e.preventDefault(); if(reveal) return; toggle(parseInt(el.dataset.o));
+    }));
+    if(reveal){
+      const ok = isRight(it);
+      $('#qFeedback').innerHTML = `<div class="feedback ${ok?'ok':'bad'}"><b>${ok?'Correct.':'Not quite.'}</b> ${esc(q.exp)}<span class="src">Source: ${esc(q.src)}</span></div>`;
+    } else $('#qFeedback').innerHTML = '';
+  } else renderOpen(it, reveal);
+  // buttons
+  const last = S.i === n-1;
+  $('#prevBtn').disabled = S.i === 0;
+  $('#checkBtn').classList.toggle('hidden', S.mode !== 'practice' || it.checked || !mc);
+  $('#checkBtn').disabled = it.picked.size === 0;
+  $('#nextBtn').classList.toggle('hidden', last || (S.mode === 'practice' && !it.checked));
+  $('#finishBtn').classList.toggle('hidden', !last || (S.mode === 'practice' && !it.checked));
+  // navigator
+  $('#qNav').innerHTML = S.items.map((x, k) => {
+    let c = k === S.i ? 'cur' : '';
+    if(S.mode === 'practice' && x.checked && (typeOf(x.q) === 'mc' || x.graded)) c += passed(x) ? ' r-ok' : ' r-bad';
+    else if(answered(x)) c += ' ans';
+    return `<button class="${c}" data-k="${k}">${k+1}</button>`;
+  }).join('');
+  $('#qNav').querySelectorAll('button').forEach(b => b.onclick = () => go(parseInt(b.dataset.k)));
+  saveSession();
+}
+function toggle(orig){
+  const it = S.items[S.i];
+  if(it.q.multi){ it.picked.has(orig) ? it.picked.delete(orig) : it.picked.add(orig); }
+  else { it.picked = new Set([orig]); }
+  renderQ();
+}
+function go(k){ if(k>=0 && k<S.items.length){ S.i = k; renderQ(); } }
+$('#prevBtn').onclick = () => go(S.i-1);
+$('#nextBtn').onclick = () => go(S.i+1);
+$('#checkBtn').onclick = () => { const it = S.items[S.i]; if(it.picked.size){ it.checked = true; renderQ(); } };
+$('#finishBtn').onclick = () => {
+  const blank = S.items.filter(x => typeOf(x.q) !== 'design' && !answered(x)).length;
+  if(blank && !confirm(`${blank} question${blank>1?'s are':' is'} unanswered. Grade anyway?`)) return;
+  finish();
+};
+
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if($('#quiz').classList.contains('hidden') || t.tagName === 'TEXTAREA' || t.tagName === 'INPUT' && /^(text|number)$/.test(t.type)) return;
+  const it = S.items[S.i];
+  if(/^[1-7]$/.test(e.key)){ const k = parseInt(e.key)-1; if(k < it.order.length && !(S.mode==='practice' && it.checked)) toggle(it.order[k]); }
+  else if(e.key === 'Enter'){
+    e.preventDefault();
+    if(S.mode === 'practice' && !it.checked){ if(it.picked.size) $('#checkBtn').click(); else $('#revealBtn')?.click(); }
+    else if(S.i < S.items.length-1) go(S.i+1);
+    else $('#finishBtn').click();
+  }
+  else if(e.key === 'ArrowRight' && (S.mode === 'exam' || it.checked)) go(S.i+1);
+  else if(e.key === 'ArrowLeft') go(S.i-1);
+});
+
+/* ---------- results ---------- */
+function finish(){
+  if(S.done) return;
+  S.done = true; stopTimer(); store.del('session');
+  for(const it of S.items){
+    if(typeOf(it.q) === 'mc') continue;
+    store.del('draft.'+it.q.id);
+    if(typeOf(it.q) === 'fr' && !it.text.trim()) it.graded = true;
+  }
+  S.mins = Math.round((Date.now()-S.startedAt)/60000);
+  const hist = store.get('history', []);
+  hist.unshift({ id: S.startedAt, when: new Date().toISOString(), mode: S.mode });
+  store.set('history', hist.slice(0, 15));
+  renderSummary(); renderReview();
+  show('results');
+}
+function rowsHTML(head, rows){
+  return `<tr><th>${head}</th><th>Score</th><th style="width:40%"></th></tr>` + rows.map(([name, v]) => {
+    const p = Math.round(v.r/v.n*100);
+    const col = p >= 80 ? 'var(--ok)' : p >= 60 ? '#c58a00' : 'var(--bad)';
+    return `<tr><td>${esc(name)}</td><td>${fmt(v.r)}/${v.n}</td><td><div class="bar"><div style="width:${p}%;background:${col}"></div></div></td></tr>`;
+  }).join('');
+}
+function renderSummary(){
+  const items = S.items, total = items.length;
+  const pts = items.reduce((s, it) => s + scoreOf(it), 0);
+  const pending = items.filter(it => typeOf(it.q) !== 'mc' && !it.graded).length;
+  $('#rScore').textContent = Math.round(pts/total*100) + '%';
+  $('#rDetail').innerHTML = `${fmt(pts)} of ${total} points · ${S.mins} min · ${S.mode} mode` +
+    (pending ? `<br><b style="color:var(--warn)">${pending} response${pending>1?'s':''} still need${pending>1?'':'s'} self-grading (see Review below)</b>` : '');
+  const byType = {}, by = {};
+  for(const it of items){
+    const t = typeOf(it.q), sc = scoreOf(it), m = t === 'design' ? 'D' : String(it.q.module);
+    byType[t] ??= {n:0, r:0}; byType[t].n++; byType[t].r += sc;
+    by[m] ??= {n:0, r:0}; by[m].n++; by[m].r += sc;
+  }
+  $('#rTypes').innerHTML = rowsHTML('Type', ['mc', 'fr', 'design'].filter(t => byType[t]).map(t => [TYPE_NAMES[t], byType[t]]));
+  $('#rTable').innerHTML = rowsHTML('Module', Object.keys(by).sort((a, b) => (a === 'D') - (b === 'D') || a - b)
+    .map(m => [m === 'D' ? 'Design' : modName(m), by[m]]));
+  const missed = items.filter(x => !passed(x));
+  $('#retryMissed').disabled = !missed.length;
+  $('#retryMissed').onclick = () => startExam(missed.map(x => x.q), S.mode, S.shuffleOpts);
+  const hist = store.get('history', []), h = hist.find(x => x.id === S.startedAt);
+  if(h){
+    Object.assign(h, { n: total, right: +pts.toFixed(2), pending,
+      types: Object.fromEntries(Object.entries(byType).map(([t, v]) => [t, [+v.r.toFixed(2), v.n]])),
+      weak: Object.keys(by).filter(m => by[m].r/by[m].n < 0.6) });
+    store.set('history', hist);
+  }
+}
+function renderReview(){
+  const onlyWrong = document.querySelector('input[name=rf]:checked').value === 'wrong';
+  const list = S.items.map((it, k) => ({it, k})).filter(({it}) => !onlyWrong || !passed(it));
+  $('#review').innerHTML = list.length ? list.map(({it, k}) => {
+    const q = it.q;
+    if(typeOf(q) !== 'mc') return `<div class="review-item">
+      <div class="row"><span class="tag">${esc(tagText(q))}</span><span class="hint">#${k+1}</span>
+        <span class="grow"></span><span id="sc-${k}">${scoreLabel(it)}</span></div>
+      <div class="qtext" style="font-size:15px">${esc(typeOf(q) === 'design' ? q.title : q.q)}</div>
+      ${typeOf(q) === 'design' ? `<p class="hint pre">${esc(q.q)}</p>` : ''}
+      <div class="ans-line"><span class="muted">Your answer:</span><div class="box pre" style="margin-top:4px">${it.text.trim() ? esc(it.text) : '<i class="muted">(no answer)</i>'}</div></div>
+      ${keyHTML(it, k)}
+    </div>`;
+    const ok = isRight(it);
+    const fmt = idx => idx.length ? idx.map(i => esc(q.opts[i])).join('<br>') : '<i class="muted">(no answer)</i>';
+    return `<div class="review-item">
+      <div class="row"><span class="tag">${esc(modName(q.module))}</span><span class="hint">#${k+1}</span>
+        <span class="grow"></span><b style="color:${ok?'var(--ok)':'var(--bad)'}">${ok?'✓ Correct':'✗ Missed'}</b></div>
+      <div class="qtext" style="font-size:15px">${esc(q.q)}</div>
+      ${ok ? '' : `<div class="ans-line"><span class="muted">Your answer:</span><br>${fmt([...it.picked])}</div>`}
+      <div class="ans-line"><span class="muted">Correct:</span><br><b>${fmt(q.ans)}</b></div>
+      <div class="feedback ${ok?'ok':'bad'}" style="margin-top:8px">${esc(q.exp)}<span class="src">Source: ${esc(q.src)}</span></div>
+    </div>`;
+  }).join('') : '<p class="hint">Nothing missed. Nice work.</p>';
+}
+document.querySelectorAll('input[name=rf]').forEach(r => r.onchange = renderReview);
+$('#newExam').onclick = () => { show('setup'); renderHistory(); };
+
+function renderHistory(){
+  const h = store.get('history', []).filter(x => x.n);
+  const cell = (x, t) => { const v = (x.types || {mc: [x.right, x.n]})[t]; return v ? `${fmt(v[0])}/${v[1]}` : '-'; };
+  $('#history').innerHTML = h.length ? '<table><tr><th>When</th><th>Score</th><th>MC</th><th>FR</th><th>Design</th><th>Mode</th><th>Weak (&lt;60%)</th></tr>' +
+    h.map(x => `<tr><td>${new Date(x.when).toLocaleString([], {month:'short', day:'numeric', hour:'numeric', minute:'2-digit'})}</td>
+      <td>${fmt(x.right)}/${x.n} (${Math.round(x.right/x.n*100)}%)${x.pending ? ` <span class="hint">${x.pending} ungraded</span>` : ''}</td>
+      <td>${cell(x, 'mc')}</td><td>${cell(x, 'fr')}</td><td>${cell(x, 'design')}</td><td>${x.mode}</td>
+      <td class="hint">${x.weak.length ? x.weak.map(m => m === 'D' ? 'Design' : 'Mod '+m).join(', ') : '-'}</td></tr>`).join('') + '</table>'
+    : 'No attempts yet.';
+}
+
+/* ---------- init ---------- */
+renderModList();
+$('#countNum').value = store.get('count', 25);
+$('#frNum').value = store.get('frCount', 0);
+$('#ddNum').value = store.get('ddCount', 0);
+const savedMode = store.get('mode', 'practice');
+document.querySelector(`input[name=mode][value=${savedMode}]`).checked = true;
+$('#shuffleOpts').checked = store.get('shuffleOpts', true);
+$('#timed').checked = store.get('timed', false);
+$('#minutes').value = store.get('minutes', 95);
+syncSetup(); renderHistory(); resumeSession();
+</script>
+</body>
+</html>
